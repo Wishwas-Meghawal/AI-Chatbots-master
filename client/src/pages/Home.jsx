@@ -188,10 +188,10 @@ export default function Home() {
                 </Link>
               </Button>
               <Button variant="outline" size="xl" asChild>
-                <Link to="/design" className="flex items-center gap-2">
+                <a href="#available-bots" className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5" />
-                  <span>View Design System</span>
-                </Link>
+                  <span>Explore Bots</span>
+                </a>
               </Button>
             </motion.div>
 
@@ -220,7 +220,7 @@ export default function Home() {
       </Section>
 
       {/* Bots Grid Section */}
-      <Section spacing="lg">
+      <Section id="available-bots" spacing="lg">
         <Container>
           <div className="mb-10">
             <div className="flex items-center justify-between">
@@ -485,11 +485,9 @@ function BotCard({ bot, index, variants }) {
     >
       <Card className="h-full bg-[rgb(var(--surface-1))] border-[rgb(var(--border-default))] hover:border-[rgb(var(--accent))/30] transition-all duration-300 overflow-hidden relative">
         {/* Subtle accent glow on hover */}
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-br from-[rgb(var(--accent))/0] via-[rgb(var(--accent))/0] to-[rgb(var(--accent))/5] opacity-0 group-hover:opacity-100"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-[rgb(var(--accent))/5] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
         />
 
         <CardContent className="relative p-6 flex flex-col h-full">

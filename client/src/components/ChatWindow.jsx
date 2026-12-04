@@ -82,7 +82,10 @@ export default function ChatWindow({
   const messagesContainerRef = useRef(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [userScrolledUp, setUserScrolledUp] = useState(false);
+  const userScrolledUpRef = useRef(false);
   const isNearBottomRef = useRef(true);
+  const prevGeneratingRef = useRef(isGenerating);
+  const [srAnnouncement, setSrAnnouncement] = useState('');
 
   const botName = bot?.name || (botSlug ? botSlug.replace(/-/g, ' ').toUpperCase() : 'AI Assistant');
   const topicHint = getBotTopicHint(botSlug);
@@ -99,6 +102,7 @@ export default function ChatWindow({
 
   const scrollToBottom = useCallback((smooth = true) => {
     messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    userScrolledUpRef.current = false;
     setUserScrolledUp(false);
     setShowScrollButton(false);
     isNearBottomRef.current = true;
@@ -111,20 +115,33 @@ export default function ChatWindow({
     const isNearBottom = scrollHeight - scrollTop - clientHeight < threshold;
     isNearBottomRef.current = isNearBottom;
 
-    if (!isNearBottom && !userScrolledUp) {
+    if (!isNearBottom && !userScrolledUpRef.current) {
+      userScrolledUpRef.current = true;
       setUserScrolledUp(true);
       setShowScrollButton(true);
-    } else if (isNearBottom && userScrolledUp) {
+    } else if (isNearBottom && userScrolledUpRef.current) {
+      userScrolledUpRef.current = false;
       setUserScrolledUp(false);
       setShowScrollButton(false);
     }
   }, []);
 
+  // Announce generation lifecycle once to screen readers instead of per-token streaming
+  useEffect(() => {
+    if (isGenerating && !prevGeneratingRef.current) {
+      setSrAnnouncement(`${botName} is generating a response.`);
+    } else if (!isGenerating && prevGeneratingRef.current) {
+      setSrAnnouncement('Response complete.');
+    }
+    prevGeneratingRef.current = isGenerating;
+  }, [isGenerating, botName]);
+
   // Auto-scroll logic: only scroll if user hasn't scrolled up, or if new message arrives while at bottom
   useEffect(() => {
-    if (!userScrolledUp || isLastMessageStreaming) {
+    if (!userScrolledUpRef.current || isLastMessageStreaming) {
       messagesEndRef.current?.scrollIntoView({ behavior: isLastMessageStreaming ? 'auto' : 'smooth' });
       if (!isLastMessageStreaming) {
+        userScrolledUpRef.current = false;
         setUserScrolledUp(false);
         setShowScrollButton(false);
       }
@@ -132,16 +149,21 @@ export default function ChatWindow({
   }, [messages, isTyping, chatError, isLastMessageStreaming]);
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-4rem)] bg-[rgb(var(--background))] text-[rgb(var(--foreground))] overflow-hidden transition-colors relative">
+    <div className="flex-1 flex flex-col h-[calc(100dvh-4rem)] min-w-0 bg-[rgb(var(--background))] text-[rgb(var(--foreground))] overflow-hidden transition-colors relative">
+      {/* Screen Reader Status Announcer */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {srAnnouncement}
+      </div>
+
       {/* Header */}
-      <header className="h-16 border-b border-[rgb(var(--border-default))] px-4 sm:px-6 flex items-center justify-between bg-[rgb(var(--surface-1))/80] backdrop-blur-md z-10 flex-shrink-0 transition-colors">
-        <div className="flex items-center space-x-3 truncate">
+      <header className="h-16 border-b border-[rgb(var(--border-default))] px-3 sm:px-6 flex items-center justify-between gap-2 bg-[rgb(var(--surface-1))/80] backdrop-blur-md z-10 flex-shrink-0 transition-colors">
+        <div className="flex items-center space-x-2.5 sm:space-x-3 truncate min-w-0">
           {/* Mobile Sidebar Toggle */}
           <Button
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="lg:hidden p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
+            className="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors flex-shrink-0"
             aria-label="Open chat history"
           >
             <Menu className="w-5 h-5" />
@@ -166,18 +188,22 @@ export default function ChatWindow({
           {/* Name, Status, Topic Guard */}
           <div className="truncate min-w-0">
             <div className="flex items-center space-x-2">
-              <h2 className="text-sm sm:text-base font-bold text-[rgb(var(--foreground))] truncate">
+              <h1 className="text-sm sm:text-base font-bold text-[rgb(var(--foreground))] truncate">
                 {botName}
-              </h2>
+              </h1>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span
-                    className={cn(
-                      'w-2 h-2 rounded-full transition-colors',
-                      isConnected ? 'bg-[rgb(var(--success))] animate-pulse' : 'bg-[rgb(var(--warning))]'
-                    )}
-                    title={isConnected ? 'Real-time connected' : 'Connecting...'}
-                  />
+                  <span className="inline-flex items-center">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'w-2 h-2 rounded-full transition-colors',
+                        isConnected ? 'bg-[rgb(var(--success))] animate-pulse' : 'bg-[rgb(var(--warning))]'
+                      )}
+                      title={isConnected ? 'Real-time connected' : 'Connecting...'}
+                    />
+                    <span className="sr-only">{isConnected ? 'Connected' : 'Reconnecting'}</span>
+                  </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
                   {isConnected ? 'Real-time WebSocket Connected' : 'Connecting to real-time engine...'}
@@ -186,7 +212,7 @@ export default function ChatWindow({
             </div>
             <Tooltip>
               <TooltipTrigger asChild>
-                <p className="text-xs text-[rgb(var(--muted-foreground))] truncate max-w-sm sm:max-w-xl">
+                <p className="text-xs text-[rgb(var(--muted-foreground))] truncate max-w-[14rem] sm:max-w-xl">
                   <span className="text-[rgb(var(--accent))] font-medium">Topic guard:</span> I only talk about {topicHint}.
                 </p>
               </TooltipTrigger>
@@ -199,8 +225,8 @@ export default function ChatWindow({
         </div>
 
         {/* Connection Status - Desktop */}
-        <div className="hidden lg:flex items-center space-x-2 text-[11px] font-medium text-[rgb(var(--muted-foreground))] px-3 py-1.5 rounded-full bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))]">
-          <Radio className={cn('w-3 h-3', isConnected ? 'text-[rgb(var(--success))]' : 'text-[rgb(var(--warning))]')} />
+        <div className="hidden lg:flex items-center space-x-2 text-xs font-medium text-[rgb(var(--muted-foreground))] px-3 py-1.5 rounded-full bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] flex-shrink-0">
+          <Radio aria-hidden="true" className={cn('w-3 h-3', isConnected ? 'text-[rgb(var(--success))]' : 'text-[rgb(var(--warning))]')} />
           <span>{isConnected ? 'Connected' : 'Reconnecting'}</span>
         </div>
       </header>
@@ -209,7 +235,10 @@ export default function ChatWindow({
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-4"
+        role="log"
+        aria-label="Chat messages"
+        aria-live="off"
+        className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-4 sm:py-6 space-y-4"
       >
         {/* Loading Skeletons */}
         {isLoadingMessages && (

@@ -8,9 +8,9 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
-        <p className="text-sm text-slate-400">Verifying session...</p>
+      <div className="min-h-[70dvh] flex flex-col items-center justify-center space-y-4" role="status" aria-live="polite">
+        <Loader2 className="w-8 h-8 text-[rgb(var(--accent))] animate-spin" aria-hidden="true" />
+        <p className="text-sm text-[rgb(var(--muted-foreground))]">Verifying session...</p>
       </div>
     );
   }

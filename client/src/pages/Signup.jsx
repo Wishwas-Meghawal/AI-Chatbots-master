@@ -190,7 +190,7 @@ export default function Signup() {
 
   return (
     <motion.div
-      className="min-h-[calc(100vh-4rem)] flex"
+      className="min-h-[calc(100dvh-4rem)] flex"
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -268,7 +268,7 @@ export default function Signup() {
                   <p className="text-sm text-[rgb(var(--destructive))]">
                     "I specialize in programming topics. For nutrition questions, try the Gym Bot or Health Bot."
                   </p>
-                  <Button variant="ghost" size="sm" className="mt-2">
+                  <Button variant="ghost" size="sm" className="mt-2 pointer-events-none" tabIndex={-1} aria-hidden="true">
                     <ArrowRight className="w-3.5 h-3.5 mr-1" />
                     Try Gym Bot
                   </Button>
@@ -281,7 +281,7 @@ export default function Signup() {
 
       {/* Form Panel */}
       <motion.div
-        className="flex-1 flex items-center justify-center p-4 lg:p-8 lg:p-12"
+        className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-12"
         variants={itemVariants}
       >
         <motion.div
@@ -422,9 +422,9 @@ export default function Signup() {
                       onBlur={handlePasswordBlur}
                       placeholder="At least 6 characters"
                       aria-invalid={touched.password && !!fieldErrors.password}
-                      aria-describedby={touched.password && fieldErrors.password ? 'password-error' : 'password-hint'}
+                      aria-describedby={touched.password && fieldErrors.password ? 'password-error' : password ? 'password-hint' : undefined}
                       className={cn(
-                        'pl-10 pr-12',
+                        'pl-10 pr-20',
                         touched.password && fieldErrors.password && 'border-[rgb(var(--destructive))] focus:ring-[rgb(var(--destructive))]',
                         touched.password && !fieldErrors.password && 'border-[rgb(var(--success))] focus:ring-[rgb(var(--success))]'
                       )}
@@ -432,16 +432,16 @@ export default function Signup() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-10 w-10 sm:h-8 sm:w-8 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       aria-pressed={showPassword}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                     {touched.password && fieldErrors.password ? (
-                      <XCircle className="absolute right-10 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--destructive))]" aria-hidden="true" />
+                      <XCircle className="absolute right-12 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--destructive))]" aria-hidden="true" />
                     ) : touched.password && !fieldErrors.password ? (
-                      <CheckCircle2 className="absolute right-10 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--success))]" aria-hidden="true" />
+                      <CheckCircle2 className="absolute right-12 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--success))]" aria-hidden="true" />
                     ) : null}
                   </div>
                   {touched.password && fieldErrors.password && (
@@ -473,7 +473,7 @@ export default function Signup() {
                         value={passwordStrength.level * 33}
                         className={cn('h-1.5', passwordStrength.color === 'destructive' && 'bg-[rgb(var(--destructive))]', passwordStrength.color === 'warning' && 'bg-[rgb(var(--warning))]', passwordStrength.color === 'success' && 'bg-[rgb(var(--success))]')}
                       />
-                      <p className="mt-1.5 text-xs text-[rgb(var(--muted-foreground))]">
+                      <p id="password-hint" className="mt-1.5 text-xs text-[rgb(var(--muted-foreground))]">
                         Use 8+ chars with uppercase, lowercase, numbers & symbols for strong passwords.
                       </p>
                     </motion.div>
@@ -497,7 +497,7 @@ export default function Signup() {
                       aria-invalid={touched.confirmPassword && !!fieldErrors.confirmPassword}
                       aria-describedby={touched.confirmPassword && fieldErrors.confirmPassword ? 'confirm-password-error' : undefined}
                       className={cn(
-                        'pl-10 pr-12',
+                        'pl-10 pr-20',
                         touched.confirmPassword && fieldErrors.confirmPassword && 'border-[rgb(var(--destructive))] focus:ring-[rgb(var(--destructive))]',
                         touched.confirmPassword && !fieldErrors.confirmPassword && 'border-[rgb(var(--success))] focus:ring-[rgb(var(--success))]'
                       )}
@@ -505,16 +505,16 @@ export default function Signup() {
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-10 w-10 sm:h-8 sm:w-8 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
                       aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                       aria-pressed={showConfirmPassword}
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                     {touched.confirmPassword && fieldErrors.confirmPassword ? (
-                      <XCircle className="absolute right-10 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--destructive))]" aria-hidden="true" />
+                      <XCircle className="absolute right-12 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--destructive))]" aria-hidden="true" />
                     ) : touched.confirmPassword && !fieldErrors.confirmPassword ? (
-                      <CheckCircle2 className="absolute right-10 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--success))]" aria-hidden="true" />
+                      <CheckCircle2 className="absolute right-12 top-1/2 -translate-y-1/2 w-4 h-4 text-[rgb(var(--success))]" aria-hidden="true" />
                     ) : null}
                   </div>
                   {touched.confirmPassword && fieldErrors.confirmPassword && (

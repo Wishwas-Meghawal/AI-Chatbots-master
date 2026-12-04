@@ -1,16 +1,14 @@
 import { useState, useRef, useEffect, useCallback, memo } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import hljs from 'highlight.js';
-import 'highlight.js/styles/github-dark.css';
 import {
   Copy,
   Check,
   AlertTriangle,
   RotateCcw,
-  Compass,
   ThumbsUp,
   ThumbsDown,
   Shield,
@@ -96,10 +94,10 @@ function CodeBlock({ language, value, isStreaming = false }) {
   const displayLanguage = language || 'text';
 
   return (
-    <div className="relative my-3 rounded-xl overflow-hidden border border-[rgb(var(--border-default))] bg-[rgb(var(--surface-3))] text-[rgb(var(--foreground))]">
+    <div className="relative my-3 max-w-full rounded-xl overflow-hidden border border-[rgb(var(--border-default))] bg-[rgb(var(--surface-3))] text-[rgb(var(--foreground))]">
       {/* Code Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[rgb(var(--surface-2))] border-b border-[rgb(var(--border-default))] text-xs text-[rgb(var(--muted-foreground))]">
-        <span className="font-mono uppercase tracking-wider text-[11px] font-semibold text-[rgb(var(--accent))]">
+      <div className="flex items-center justify-between px-4 py-1.5 bg-[rgb(var(--surface-2))] border-b border-[rgb(var(--border-default))] text-xs text-[rgb(var(--muted-foreground))]">
+        <span className="font-mono uppercase tracking-wider text-xs font-semibold text-[rgb(var(--accent))]">
           {displayLanguage}
         </span>
         <Tooltip>
@@ -107,17 +105,17 @@ function CodeBlock({ language, value, isStreaming = false }) {
             <button
               onClick={handleCopy}
               type="button"
-              className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors focus:outline-none focus:ring-1 focus:ring-[rgb(var(--accent))]"
+              className="inline-flex items-center justify-center space-x-1.5 min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors"
               aria-label={copied ? 'Copied to clipboard' : 'Copy code'}
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[rgb(var(--success))]" />
+                  <Check className="w-3.5 h-3.5 text-[rgb(var(--success))]" aria-hidden="true" />
                   <span className="text-[rgb(var(--success))] font-medium text-xs">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="font-medium text-xs">Copy</span>
                 </>
               )}
@@ -130,13 +128,14 @@ function CodeBlock({ language, value, isStreaming = false }) {
       </div>
 
       {/* Code Content */}
-      <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed selection:bg-[rgb(var(--accent))/30]" ref={preRef}>
+      <pre className="p-3 sm:p-4 overflow-x-auto max-w-full text-[13px] font-mono leading-relaxed selection:bg-[rgb(var(--accent))/30]" ref={preRef}>
         {highlighted ? (
           <code className="hljs" dangerouslySetInnerHTML={{ __html: highlighted }} />
         ) : (
           <code>{value}</code>
         )}
       </pre>
+      <span className="sr-only" aria-live="polite">{copied ? 'Code copied to clipboard' : ''}</span>
     </div>
   );
 }
@@ -158,7 +157,7 @@ function Timestamp({ dateString }) {
   return (
     <time
       dateTime={date.toISOString()}
-      className="text-[10px] text-[rgb(var(--muted-foreground))/60] font-mono ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+      className="text-xs text-[rgb(var(--muted-foreground))] font-mono opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-200"
     >
       {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
     </time>
@@ -182,7 +181,7 @@ function RatingButtons({ message, onRate, rating }) {
             onClick={() => handleThumbClick('up')}
             type="button"
             className={cn(
-              'p-1.5 rounded-lg border transition-all',
+              'inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-1.5 rounded-lg border transition-all',
               rating === 'up'
                 ? 'bg-[rgb(var(--success))/15] text-[rgb(var(--success))] border-[rgb(var(--success))/40] shadow-sm'
                 : 'text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] border-transparent hover:bg-[rgb(var(--surface-3))]'
@@ -201,7 +200,7 @@ function RatingButtons({ message, onRate, rating }) {
             onClick={() => handleThumbClick('down')}
             type="button"
             className={cn(
-              'p-1.5 rounded-lg border transition-all',
+              'inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-1.5 rounded-lg border transition-all',
               rating === 'down'
                 ? 'bg-[rgb(var(--destructive))/15] text-[rgb(var(--destructive))] border-[rgb(var(--destructive))/40] shadow-sm'
                 : 'text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] border-transparent hover:bg-[rgb(var(--surface-3))]'
@@ -215,13 +214,9 @@ function RatingButtons({ message, onRate, rating }) {
         <TooltipContent side="top">Needs improvement</TooltipContent>
       </Tooltip>
       {rating && (
-        <motion.span
-          initial={{ opacity: 0, x: -4 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="text-[10px] text-[rgb(var(--muted-foreground))] ml-1 font-medium"
-        >
+        <span className="text-xs text-[rgb(var(--muted-foreground))] ml-1 font-medium">
           {rating === 'up' ? 'Helpful' : 'Not helpful'}
-        </motion.span>
+        </span>
       )}
     </div>
   );
@@ -241,29 +236,32 @@ function CopyButton({ message }) {
   }, [message.content]);
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          onClick={handleCopy}
-          type="button"
-          className="p-1.5 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors"
-          aria-label={copied ? 'Copied' : 'Copy message'}
-        >
-          {copied ? (
-            <Check className="w-4 h-4 text-[rgb(var(--success))]" />
-          ) : (
-            <Clipboard className="w-4 h-4" />
-          )}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="top">{copied ? 'Copied!' : 'Copy message'}</TooltipContent>
-    </Tooltip>
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={handleCopy}
+            type="button"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] p-1.5 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors"
+            aria-label={copied ? 'Copied' : 'Copy message'}
+          >
+            {copied ? (
+              <Check className="w-4 h-4 text-[rgb(var(--success))]" aria-hidden="true" />
+            ) : (
+              <Clipboard className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top">{copied ? 'Copied!' : 'Copy message'}</TooltipContent>
+      </Tooltip>
+      <span className="sr-only" aria-live="polite">{copied ? 'Message copied to clipboard' : ''}</span>
+    </>
   );
 }
 
 function MessageActions({ message, onRate, rating }) {
   return (
-    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+    <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
       <CopyButton message={message} />
       <RatingButtons message={message} onRate={onRate} rating={rating} />
     </div>
@@ -332,7 +330,8 @@ function ErrorCard({ message, onRetry }) {
               <button
                 onClick={() => setShowDetails(!showDetails)}
                 type="button"
-                className="p-1 rounded text-[rgb(var(--destructive))/70] hover:text-[rgb(var(--destructive))] hover:bg-[rgb(var(--destructive))/10] transition-colors"
+                aria-expanded={showDetails}
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-[28px] p-1 rounded text-[rgb(var(--destructive))/80] hover:text-[rgb(var(--destructive))] hover:bg-[rgb(var(--destructive))/10] transition-colors"
                 aria-label={showDetails ? 'Hide details' : 'Show details'}
               >
                 <ChevronDown className={cn('w-4 h-4 transition-transform', showDetails && 'rotate-180')} />
@@ -376,10 +375,10 @@ function UserMessage({ message }) {
     <motion.div
       initial={false}
       animate={{ opacity: 1, x: 0 }}
-      className="flex justify-end my-3"
+      className="flex justify-end my-3 group"
     >
-      <div className="flex items-end space-x-2 max-w-[80%] sm:max-w-[70%]">
-        <div className="p-3.5 sm:p-4 rounded-2xl rounded-br-sm bg-gradient-to-r from-[rgb(var(--accent))] to-cyan-500 text-[rgb(var(--accent-foreground))] shadow-md text-sm leading-relaxed whitespace-pre-wrap selection:bg-white/20">
+      <div className="flex flex-col items-end space-y-1 max-w-[85%] sm:max-w-[70%] min-w-0">
+        <div className="p-3.5 sm:p-4 rounded-2xl rounded-br-sm bg-[rgb(var(--surface-3))] text-[rgb(var(--foreground))] border border-[rgb(var(--border-default))] shadow-sm text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
           {message.content}
         </div>
         <Timestamp dateString={message.createdAt} />
@@ -389,16 +388,16 @@ function UserMessage({ message }) {
 }
 
 function AssistantMessage({ message, botSlug, onRetry, onRate }) {
+  const navigate = useNavigate();
   const isStreaming = message.isStreaming;
   const isRefused = message.status === 'refused';
   const isError = message.status === 'error';
-  const botIcon = getBotIcon(botSlug);
   const IconName = getBotIconComponent(botSlug);
   const botType = getBotType(botSlug);
   const rating = message.rating;
 
   if (isRefused) {
-    return <RefusalCard message={message} onNavigateHome={() => window.location.href = '/'} />;
+    return <RefusalCard message={message} onNavigateHome={() => navigate('/')} />;
   }
 
   if (isError) {
@@ -406,12 +405,9 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
   }
 
   return (
-    <motion.div
-      layout
-      className="flex items-start space-x-3 my-4 max-w-[90%] sm:max-w-[80%] group"
-      role={isStreaming ? 'status' : undefined}
-      aria-live={isStreaming ? 'polite' : 'off'}
-      aria-atomic={isStreaming}
+    <article
+      className="flex items-start space-x-2.5 sm:space-x-3 my-4 max-w-full sm:max-w-[85%] lg:max-w-[80%] group"
+      aria-busy={isStreaming || undefined}
     >
       {/* Bot Avatar Chip */}
       <IconChip
@@ -423,7 +419,7 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
 
       {/* Bubble Container */}
       <div className="flex-1 flex flex-col space-y-2 min-w-0">
-        <div className="p-4 rounded-2xl rounded-tl-sm bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] text-[rgb(var(--foreground))] shadow-sm text-sm leading-[1.65] max-w-[70ch] transition-colors group-hover:border-[rgb(var(--border-strong))]">
+        <div className="p-3.5 sm:p-4 rounded-2xl rounded-tl-sm bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] text-[rgb(var(--foreground))] shadow-sm text-sm sm:text-[15px] leading-[1.65] max-w-full sm:max-w-[70ch] break-words [overflow-wrap:anywhere] transition-colors group-hover:border-[rgb(var(--border-strong))]">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -439,7 +435,7 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
                 }
                 return (
                   <code
-                    className="px-1.5 py-0.5 rounded-md bg-[rgb(var(--surface-3))] text-[rgb(var(--accent))] font-mono text-[12px] border border-[rgb(var(--border-default))]"
+                    className="px-1.5 py-0.5 rounded-md bg-[rgb(var(--surface-3))] text-[rgb(var(--foreground))] font-mono text-[12px] border border-[rgb(var(--border-default))] break-words"
                     {...props}
                   >
                     {children}
@@ -488,7 +484,7 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
               },
               table({ children }) {
                 return (
-                  <div className="overflow-x-auto my-3">
+                  <div className="overflow-x-auto max-w-full my-3 rounded-xl border border-[rgb(var(--border-default))]">
                     <table className="w-full border-collapse text-sm">
                       {children}
                     </table>
@@ -523,7 +519,7 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
         </div>
 
         {/* Actions: Timestamp, Copy, Rating */}
-        <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[rgb(var(--muted-foreground))]">
+        <div className="flex items-center justify-between gap-2 px-1 text-xs text-[rgb(var(--muted-foreground))]">
           <Timestamp dateString={message.createdAt} />
           <div className="flex items-center gap-1">
             {!isStreaming && message._id && !message._id.startsWith('temp-') && !message._id.startsWith('stream-') && (
@@ -532,7 +528,7 @@ function AssistantMessage({ message, botSlug, onRetry, onRate }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 }
 

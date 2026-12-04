@@ -13,8 +13,9 @@ export function ThemeToggle({ variant = 'dropdown', className, ...props }) {
     return (
       <motion.button
         onClick={toggleTheme}
+        type="button"
         className={cn(
-          'p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] transition-all',
+          'inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] transition-all',
           className
         )}
         aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -25,7 +26,7 @@ export function ThemeToggle({ variant = 'dropdown', className, ...props }) {
           animate={{ rotate: isDark ? 180 : 0, scale: [1, 0.8, 1] }}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
         >
-          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[rgb(var(--accent))]" />}
         </motion.div>
       </motion.button>
     );
@@ -35,8 +36,9 @@ export function ThemeToggle({ variant = 'dropdown', className, ...props }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <motion.button
+          type="button"
           className={cn(
-            'p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] transition-all',
+            'inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] border border-[rgb(var(--border-default))] transition-all',
             className
           )}
           aria-label="Theme options"
@@ -47,7 +49,7 @@ export function ThemeToggle({ variant = 'dropdown', className, ...props }) {
             animate={{ rotate: isDark ? 180 : 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[rgb(var(--accent))]" />}
           </motion.div>
         </motion.button>
       </DropdownMenuTrigger>

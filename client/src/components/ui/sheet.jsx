@@ -26,19 +26,19 @@ function SheetContent({ className, children, side = 'right', ...props }) {
         className={cn(
           'fixed z-50 gap-4 bg-[rgb(var(--surface-1))] p-6 shadow-xl transition-all duration-300 animate-in animate-out data-[state=open]:animate-in data-[state=closed]:animate-out',
           side === 'right' &&
-            'right-0 top-0 h-full w-full max-w-sm border-l border-[rgb(var(--border-default))] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-md',
+            'right-0 top-0 h-full max-h-[100dvh] w-full max-w-sm border-l border-[rgb(var(--border-default))] pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-md',
           side === 'left' &&
-            'left-0 top-0 h-full w-full max-w-sm border-r border-[rgb(var(--border-default))] data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-md',
+            'left-0 top-0 h-full max-h-[100dvh] w-[86vw] max-w-sm border-r border-[rgb(var(--border-default))] pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:w-full sm:max-w-md',
           side === 'bottom' &&
-            'bottom-0 left-0 right-0 h-full max-h-[80vh] border-t border-[rgb(var(--border-default))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+            'bottom-0 left-0 right-0 h-full max-h-[85dvh] border-t border-[rgb(var(--border-default))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
           side === 'top' &&
-            'top-0 left-0 right-0 h-full max-h-[80vh] border-b border-[rgb(var(--border-default))] data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
+            'top-0 left-0 right-0 h-full max-h-[85dvh] border-b border-[rgb(var(--border-default))] data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
           className
         )}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-lg opacity-70 ring-offset-[rgb(var(--surface-1))] transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 disabled:pointer-events-none">
+        <SheetPrimitive.Close className="absolute right-3 top-3 inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg opacity-70 ring-offset-[rgb(var(--surface-1))] transition-opacity hover:opacity-100 hover:bg-[rgb(var(--surface-2))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2 disabled:pointer-events-none">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>

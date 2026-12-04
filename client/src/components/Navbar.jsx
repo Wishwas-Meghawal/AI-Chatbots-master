@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/hooks/useAuth';
-import { useTheme } from '@/hooks/useTheme';
-import { Bot, LogIn, LogOut, UserPlus, ShieldCheck, ChevronDown, User, Settings, Menu, X } from 'lucide-react';
+import { LogIn, LogOut, UserPlus, ShieldCheck, ChevronDown, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -13,11 +12,9 @@ import { cn } from '@/lib/utils';
 
 export default function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -119,13 +116,6 @@ export default function Navbar() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings" className="flex w-full" onClick={() => setUserMenuOpen(false)}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={handleLogout}
                     className="text-[rgb(var(--destructive))] focus:bg-[rgb(var(--destructive-muted))]"
@@ -155,10 +145,12 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
+            type="button"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 rounded-xl text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navbar-menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -168,6 +160,7 @@ export default function Navbar() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="mobile-navbar-menu"
               className="md:hidden overflow-hidden border-t border-[rgb(var(--border-default))] bg-[rgb(var(--surface-1))] pb-4"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
@@ -179,14 +172,17 @@ export default function Navbar() {
                   <Link
                     to="/admin"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-[rgb(var(--accent))] hover:bg-[rgb(var(--accent-muted))] transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium text-[rgb(var(--accent))] hover:bg-[rgb(var(--accent-muted))] transition-colors"
                   >
                     <ShieldCheck className="h-5 w-5" />
                     Admin Dashboard
                   </Link>
                 )}
 
-                <ThemeToggle variant="dropdown" className="px-4" />
+                <div className="px-4 flex items-center justify-between">
+                  <span className="text-sm font-medium text-[rgb(var(--muted-foreground))]">Theme</span>
+                  <ThemeToggle variant="simple" />
+                </div>
 
                 {isAuthenticated ? (
                   <div className="px-4 space-y-2 border-t border-[rgb(var(--border-default))] pt-4">
@@ -194,17 +190,13 @@ export default function Navbar() {
                       <p className="text-sm font-semibold text-[rgb(var(--foreground))]">{user?.name}</p>
                       <p className="text-xs text-[rgb(var(--muted-foreground))] truncate">{user?.email}</p>
                     </div>
-                    <Link
-                      to="/settings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[rgb(var(--surface-2))] transition-colors"
-                    >
-                      <Settings className="h-5 w-5" />
-                      Settings
-                    </Link>
                     <button
-                      onClick={handleLogout}
-                      className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm font-medium text-[rgb(var(--destructive))] hover:bg-[rgb(var(--destructive-muted))] transition-colors"
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex items-center gap-3 w-full px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium text-[rgb(var(--destructive))] hover:bg-[rgb(var(--destructive-muted))] transition-colors"
                     >
                       <LogOut className="h-5 w-5" />
                       Logout
@@ -215,7 +207,7 @@ export default function Navbar() {
                     <Link
                       to="/login"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[rgb(var(--surface-2))] transition-colors"
+                      className="flex items-center gap-3 w-full px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium hover:bg-[rgb(var(--surface-2))] transition-colors"
                     >
                       <LogIn className="h-5 w-5" />
                       Login
@@ -223,7 +215,7 @@ export default function Navbar() {
                     <Link
                       to="/signup"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm font-medium bg-[rgb(var(--accent))] text-[rgb(var(--accent-foreground))] hover:bg-[rgb(var(--accent))]/90 transition-colors"
+                      className="flex items-center gap-3 w-full px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium bg-[rgb(var(--accent))] text-[rgb(var(--accent-foreground))] hover:bg-[rgb(var(--accent))]/90 transition-colors"
                     >
                       <UserPlus className="h-5 w-5" />
                       Sign up
