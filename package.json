@@ -1,0 +1,15 @@
+{
+  "name": "multi-bot-ai-chat-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "test:day3": "npm --prefix backend run test:day3",
+    "test:day4": "npm --prefix backend run test:day4",
+    "test:guard": "npm --prefix backend run test:guard",
+    "test:day6": "npm --prefix backend run test:day6"
+  }
+}
