@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
   MessageSquare,
@@ -8,21 +7,15 @@ import {
   Pencil,
   Trash2,
   Check,
-  AlertTriangle,
-  ChevronLeft,
   ArrowLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconChip } from '@/components/ui/IconChip';
-import { Separator } from '@/components/ui/separator';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -83,109 +76,110 @@ function ConversationItem({
   const timeLabel = formatTimestamp(conv.lastMessageAt || conv.createdAt);
 
   return (
-    <motion.div
-      key={conv._id}
-      layout
-      onClick={() => {
-        if (!isEditing) {
-          onSelect(conv._id);
-          if (onClose) onClose();
-        }
-      }}
-      className={cn(
-        'w-full text-left p-2.5 rounded-xl transition-all duration-200 flex flex-col space-y-1 group relative cursor-pointer',
-        isActive
-          ? 'bg-[rgb(var(--accent-muted))] border border-[rgb(var(--accent))/30] text-[rgb(var(--foreground))] shadow-sm'
-          : 'hover:bg-[rgb(var(--surface-2))] border border-transparent text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))]'
-      )}
-      whileHover={!isActive && !isEditing ? { x: 4 } : {}}
-    >
-      {isEditing ? (
-        <div className="flex items-center space-x-1.5 py-1" onClick={(e) => e.stopPropagation()}>
-          <Input
-            autoFocus
-            value={editTitle}
-            onChange={(e) => onSaveRename(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onSaveRename(editTitle, true);
-              if (e.key === 'Escape') onCancelRename();
-            }}
-            className="flex-1 px-2 py-1 text-xs bg-[rgb(var(--surface-1))] border border-[rgb(var(--accent))] rounded-lg text-[rgb(var(--foreground))] focus:outline-none focus:ring-1 focus:ring-[rgb(var(--accent))]"
-            placeholder="Conversation title"
-          />
-          <button
-            onClick={() => onSaveRename(editTitle, true)}
-            type="button"
-            className="p-1 rounded text-[rgb(var(--success))] hover:bg-[rgb(var(--success-muted))] transition-colors"
-            title="Save"
-          >
-            <Check className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={onCancelRename}
-            type="button"
-            className="p-1 rounded text-[rgb(var(--muted-foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors"
-            title="Cancel"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between text-xs font-medium pr-10">
-            <div className="flex items-center space-x-2 truncate">
-              <MessageSquare
-                className={cn(
-                  'w-3.5 h-3.5 flex-shrink-0',
-                  isActive ? 'text-[rgb(var(--accent))]' : 'text-[rgb(var(--muted-foreground))] group-hover:text-[rgb(var(--foreground))]'
-                )}
-              />
-              <span className="truncate">{title}</span>
-            </div>
+    <li className="list-none">
+      <div
+        className={cn(
+          'w-full rounded-xl transition-colors duration-200 group relative',
+          isActive
+            ? 'bg-[rgb(var(--accent-muted))] border border-[rgb(var(--accent))/30] text-[rgb(var(--foreground))] shadow-sm'
+            : 'hover:bg-[rgb(var(--surface-2))] border border-transparent text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))]'
+        )}
+      >
+        {isEditing ? (
+          <div className="flex items-center space-x-1.5 p-2">
+            <Input
+              autoFocus
+              value={editTitle}
+              onChange={(e) => onSaveRename(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSaveRename(editTitle, true);
+                if (e.key === 'Escape') onCancelRename();
+              }}
+              aria-label="Conversation title"
+              className="flex-1 h-9 px-2.5 py-1 text-xs bg-[rgb(var(--surface-1))] border border-[rgb(var(--accent))] rounded-lg text-[rgb(var(--foreground))]"
+              placeholder="Conversation title"
+            />
+            <button
+              onClick={() => onSaveRename(editTitle, true)}
+              type="button"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-[32px] p-1.5 rounded-lg text-[rgb(var(--success))] hover:bg-[rgb(var(--success-muted))] transition-colors"
+              aria-label="Save title"
+              title="Save"
+            >
+              <Check className="w-4 h-4" />
+            </button>
+            <button
+              onClick={onCancelRename}
+              type="button"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-[32px] p-1.5 rounded-lg text-[rgb(var(--muted-foreground))] hover:bg-[rgb(var(--surface-3))] transition-colors"
+              aria-label="Cancel rename"
+              title="Cancel"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
+        ) : (
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => {
+                onSelect(conv._id);
+                if (onClose) onClose();
+              }}
+              aria-current={isActive ? 'page' : undefined}
+              className="w-full text-left p-2.5 pr-12 rounded-xl flex flex-col space-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--ring))]"
+            >
+              <div className="flex items-center space-x-2 text-xs font-medium w-full min-w-0">
+                <MessageSquare
+                  aria-hidden="true"
+                  className={cn(
+                    'w-3.5 h-3.5 flex-shrink-0',
+                    isActive ? 'text-[rgb(var(--accent))]' : 'text-[rgb(var(--muted-foreground))] group-hover:text-[rgb(var(--foreground))]'
+                  )}
+                />
+                <span className="truncate">{title}</span>
+              </div>
 
-          <div className="flex items-center justify-between text-[10px] text-[rgb(var(--muted-foreground))] pl-5">
-            <span>{timeLabel}</span>
+              <div className="flex items-center text-xs text-[rgb(var(--muted-foreground))] pl-5">
+                <span>{timeLabel}</span>
+              </div>
+            </button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] p-1.5 rounded-lg opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 focus-visible:opacity-100 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-opacity duration-200"
+                  title="More options"
+                  aria-label={`Options for ${title}`}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                  </svg>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem
+                  onClick={() => onStartRename(conv)}
+                  className="flex items-center gap-2 min-h-[40px] sm:min-h-0"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => onOpenDeleteDialog(conv)}
+                  className="flex items-center gap-2 min-h-[40px] sm:min-h-0 text-[rgb(var(--destructive))] focus:bg-[rgb(var(--destructive-muted))]"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="absolute right-2 top-2.5 p-1 rounded opacity-0 group-hover:opacity-100 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-3))] transition-all duration-200"
-                title="More options"
-                aria-label="Conversation options"
-              >
-                <span className="sr-only">Options</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onStartRename(conv);
-                }}
-                className="flex items-center gap-2"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Rename
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenDeleteDialog(conv);
-                }}
-                className="flex items-center gap-2 text-[rgb(var(--destructive))] focus:bg-[rgb(var(--destructive-muted))]"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </>
-      )}
-    </motion.div>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -242,35 +236,9 @@ export default function ConversationSidebar({
       <div className="p-4 border-b border-[rgb(var(--border-default))] space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
-            <Clock className="w-3.5 h-3.5 text-[rgb(var(--accent))]" />
+            <Clock className="w-3.5 h-3.5 text-[rgb(var(--accent))]" aria-hidden="true" />
             <span>Chat History</span>
           </div>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden p-1.5 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:bg-[rgb(var(--surface-2))] transition-colors"
-                aria-label="Close sidebar"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-              <SheetHeader className="px-4 py-3 border-b border-[rgb(var(--border-default))]">
-                <SheetTitle className="text-base">Chat History</SheetTitle>
-              </SheetHeader>
-              <div className="p-4 space-y-3 overflow-y-auto flex-1">
-                {renderConversationsList()}
-              </div>
-              <div className="p-4 border-t border-[rgb(var(--border-default))]">
-                <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/')}>
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to all bots
-                </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
         </div>
 
         <Button
@@ -287,16 +255,16 @@ export default function ConversationSidebar({
       </div>
 
       {/* Conversations List */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-3">
+      <nav aria-label="Conversations" className="flex-1 overflow-y-auto p-2 space-y-3">
         {renderConversationsList()}
-      </div>
+      </nav>
 
       {/* Sidebar Footer */}
       <div className="p-3 border-t border-[rgb(var(--border-default))]">
         <Link
           to="/"
           onClick={onClose}
-          className="flex items-center justify-center gap-2 text-[11px] text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--accent))] transition-colors"
+          className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl text-xs text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--accent))] hover:bg-[rgb(var(--surface-2))] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to all bots</span>
@@ -340,27 +308,29 @@ export default function ConversationSidebar({
 
       return (
         <div key={key} className="space-y-1">
-          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
+          <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             {label}
           </div>
-          {groupConvs.map((conv) => (
-            <ConversationItem
-              key={conv._id}
-              conv={conv}
-              isActive={conv._id === activeId}
-              isEditing={editingId === conv._id}
-              editTitle={editTitle}
-              onSelect={onSelect}
-              onStartRename={startRename}
-              onSaveRename={(title, submit) => {
-                setEditTitle(title);
-                if (submit) saveRename(title, true);
-              }}
-              onCancelRename={cancelRename}
-              onOpenDeleteDialog={openDeleteDialog}
-              onClose={onClose}
-            />
-          ))}
+          <ul className="space-y-1">
+            {groupConvs.map((conv) => (
+              <ConversationItem
+                key={conv._id}
+                conv={conv}
+                isActive={conv._id === activeId}
+                isEditing={editingId === conv._id}
+                editTitle={editTitle}
+                onSelect={onSelect}
+                onStartRename={startRename}
+                onSaveRename={(title, submit) => {
+                  setEditTitle(title);
+                  if (submit) saveRename(title, true);
+                }}
+                onCancelRename={cancelRename}
+                onOpenDeleteDialog={openDeleteDialog}
+                onClose={onClose}
+              />
+            ))}
+          </ul>
         </div>
       );
     });
@@ -369,13 +339,13 @@ export default function ConversationSidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block h-[calc(100vh-4rem)] sticky top-16">
+      <aside className="hidden lg:block h-[calc(100dvh-4rem)] sticky top-16">
         {sidebarContent}
       </aside>
 
       {/* Mobile Sheet Drawer */}
-      <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent side="left" className="w-72 p-0 max-h-screen">
+      <Sheet open={isOpen} onOpenChange={(open) => { if (!open && onClose) onClose(); }}>
+        <SheetContent side="left" className="flex flex-col w-[86vw] max-w-xs p-0 h-[100dvh]">
           <SheetHeader className="px-4 py-3 border-b border-[rgb(var(--border-default))]">
             <SheetTitle className="text-base">Chat History</SheetTitle>
           </SheetHeader>
@@ -384,29 +354,33 @@ export default function ConversationSidebar({
               <Button
                 onClick={() => {
                   onNewChat();
-                  onClose();
+                  if (onClose) onClose();
                 }}
                 type="button"
-                className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[rgb(var(--accent))] hover:bg-[rgb(var(--accent))]/90 text-[rgb(var(--accent-foreground))] shadow-md shadow-[rgb(var(--accent))]/25 transition-all active:scale-[0.99]"
+                className="w-full min-h-[44px] flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[rgb(var(--accent))] hover:bg-[rgb(var(--accent))]/90 text-[rgb(var(--accent-foreground))] shadow-md shadow-[rgb(var(--accent))]/25 transition-all active:scale-[0.99]"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Chat</span>
               </Button>
-              {renderConversationsList()}
+              <nav aria-label="Conversations">
+                {renderConversationsList()}
+              </nav>
             </div>
           </div>
           <div className="p-4 border-t border-[rgb(var(--border-default))]">
-            <Button variant="outline" className="w-full justify-start" onClick={onClose}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to all bots
+            <Button variant="outline" className="w-full min-h-[44px] justify-start" asChild>
+              <Link to="/" onClick={onClose}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to all bots
+              </Link>
             </Button>
           </div>
         </SheetContent>
       </Sheet>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteTarget} onOpenChange={confirmDelete}>
-        <DialogContent className="max-w-sm">
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+        <DialogContent className="sm:max-w-sm">
           <DialogTitle>Delete Conversation?</DialogTitle>
           <DialogDescription>
             Are you sure you want to delete{" "}
@@ -415,11 +389,11 @@ export default function ConversationSidebar({
             </strong>
             ? All messages in this conversation will be permanently removed.
           </DialogDescription>
-          <div className="flex justify-end space-x-2 pt-4">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-4">
+            <Button variant="outline" className="min-h-[44px] sm:min-h-0" onClick={() => setDeleteTarget(null)}>
               Cancel
             </Button>
-            <Button variant="destructive" onClick={confirmDelete}>
+            <Button variant="destructive" className="min-h-[44px] sm:min-h-0" onClick={confirmDelete}>
               <Trash2 className="w-3.5 h-3.5 mr-2" />
               Delete
             </Button>

@@ -56,8 +56,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCap
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconChip } from '@/components/ui/IconChip';
-import { GradientGlow } from '@/components/ui/GradientGlow';
-import { Toaster } from '@/components/ui/toaster';
 import { toast } from 'sonner';
 import { Dumbbell, Code, HeartPulse, Palette, GraduationCap, Bot as BotIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -442,26 +440,27 @@ function AdminShell({ children, activeTab, onTabChange }) {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-[rgb(var(--background))]">
+    <div className="flex h-[calc(100dvh-4rem)] bg-[rgb(var(--background))]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 flex-col bg-[rgb(var(--surface-1))] border-r border-[rgb(var(--border-default))]">
         <div className="p-4 border-b border-[rgb(var(--border-default))]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[rgb(var(--accent))/10] flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-[rgb(var(--accent))]" />
+              <Sparkles className="w-5 h-5 text-[rgb(var(--accent))]" aria-hidden="true" />
             </div>
             <span className="font-bold text-[rgb(var(--foreground))]">Admin</span>
           </div>
         </div>
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav aria-label="Admin sections" className="flex-1 p-3 space-y-1 overflow-y-auto">
           {tabs.map((tab) => (
             <Button
               key={tab.id}
               variant={activeTab === tab.id ? 'default' : 'ghost'}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
               className="w-full justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
               onClick={() => onTabChange(tab.id)}
             >
-              <tab.icon className="w-4 h-4" />
+              <tab.icon className="w-4 h-4" aria-hidden="true" />
               <span>{tab.label}</span>
             </Button>
           ))}
@@ -475,51 +474,42 @@ function AdminShell({ children, activeTab, onTabChange }) {
       <div className="lg:hidden fixed top-16 left-0 right-0 z-40 bg-[rgb(var(--surface-1))/95] backdrop-blur-md border-b border-[rgb(var(--border-default))]">
         <div className="flex items-center justify-between px-4 py-2">
           <h2 className="font-bold text-[rgb(var(--foreground))]">Administration</h2>
-          <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Settings className="w-5 h-5" />}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="min-h-[44px] min-w-[44px]"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open admin navigation"
+            aria-expanded={mobileMenuOpen}
+          >
+            <Settings className="w-5 h-5" />
           </Button>
         </div>
-        {mobileMenuOpen && (
-          <div className="px-4 pb-3 border-b border-[rgb(var(--border-default))]">
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {tabs.map((tab) => (
-                <Button
-                  key={tab.id}
-                  variant={activeTab === tab.id ? 'default' : 'outline'}
-                  className="whitespace-nowrap"
-                  onClick={() => { onTabChange(tab.id); setMobileMenuOpen(false); }}
-                >
-                  <tab.icon className="w-3.5 h-3.5 mr-1.5" />
-                  {tab.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-0 overflow-y-auto pt-16 lg:pt-0">
+      <div className="flex-1 lg:ml-0 overflow-y-auto pt-16 lg:pt-0">
         <div className="p-4 lg:p-8 animate-in fade-in duration-300">
           {children}
         </div>
-      </main>
+      </div>
 
       {/* Mobile Sheet */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetContent side="right" className="w-72 p-0">
+        <SheetContent side="right" className="w-[86vw] max-w-xs p-0">
           <SheetHeader className="px-4 py-3 border-b border-[rgb(var(--border-default))]">
             <SheetTitle className="text-base">Navigation</SheetTitle>
           </SheetHeader>
-          <nav className="p-3 space-y-1">
+          <nav aria-label="Admin sections" className="p-3 space-y-1">
             {tabs.map((tab) => (
               <Button
                 key={tab.id}
                 variant={activeTab === tab.id ? 'default' : 'ghost'}
-                className="w-full justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium"
+                aria-current={activeTab === tab.id ? 'page' : undefined}
+                className="w-full min-h-[44px] justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium"
                 onClick={() => { onTabChange(tab.id); setMobileMenuOpen(false); }}
               >
-                <tab.icon className="w-4 h-4" />
+                <tab.icon className="w-4 h-4" aria-hidden="true" />
                 <span>{tab.label}</span>
               </Button>
             ))}
@@ -531,6 +521,24 @@ function AdminShell({ children, activeTab, onTabChange }) {
 }
 
 function OverviewTab({ stats, isLoading, onRefresh }) {
+  const botChartData = useMemo(() => (stats?.bots || []).map((b) => ({
+    name: b.name?.replace(' & Fitness Coach', '').replace(' Expert', '').replace(' & Wellness Advisor', '') || b.slug,
+    Messages: b.totalMessages || 0,
+    Refused: b.refusedCount || 0,
+    Answered: b.answeredCount || 0,
+  })), [stats?.bots]);
+
+  const activity7DaysData = useMemo(() => (stats?.messagesInLast7Days || []).map((d) => ({
+    day: d.day,
+    Messages: d.count,
+  })), [stats?.messagesInLast7Days]);
+
+  const refusalsChartData = useMemo(() => (stats?.bots || []).map((b) => ({
+    name: b.name?.replace(' & Fitness Coach', '').replace(' Expert', '').replace(' & Wellness Advisor', '') || b.slug,
+    Answered: b.answeredCount || 0,
+    Refused: b.refusedCount || 0,
+  })).filter(b => b.Answered > 0 || b.Refused > 0), [stats?.bots]);
+
   if (isLoading) {
     return (
       <div className="space-y-6 animate-in fade-in duration-300">
@@ -558,24 +566,6 @@ function OverviewTab({ stats, isLoading, onRefresh }) {
       />
     );
   }
-
-  const botChartData = useMemo(() => (stats?.bots || []).map((b) => ({
-    name: b.name?.replace(' & Fitness Coach', '').replace(' Expert', '').replace(' & Wellness Advisor', '') || b.slug,
-    Messages: b.totalMessages || 0,
-    Refused: b.refusedCount || 0,
-    Answered: b.answeredCount || 0,
-  })), [stats?.bots]);
-
-  const activity7DaysData = useMemo(() => (stats?.messagesInLast7Days || []).map((d) => ({
-    day: d.day,
-    Messages: d.count,
-  })), [stats?.messagesInLast7Days]);
-
-  const refusalsChartData = useMemo(() => (stats?.bots || []).map((b) => ({
-    name: b.name?.replace(' & Fitness Coach', '').replace(' Expert', '').replace(' & Wellness Advisor', '') || b.slug,
-    Answered: b.answeredCount || 0,
-    Refused: b.refusedCount || 0,
-  })).filter(b => b.Answered > 0 || b.Refused > 0), [stats?.bots]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
@@ -836,95 +826,160 @@ function BotsTab({ onRefresh }) {
           action={<Button onClick={fetchData}><RotateCcw className="w-3.5 h-3.5 mr-1.5" />Retry</Button>}
         />
       ) : (
-        <Card className="bg-[rgb(var(--surface-1))] border-[rgb(var(--border-default))] overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-b border-[rgb(var(--border-default))] bg-[rgb(var(--surface-2))/50]">
-                  {botColumns.map(col => (
-                    <TableHead key={col.key} style={{ width: col.width }} className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))] py-3 px-4">
-                      {col.header}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {bots.map((bot) => {
-                  const botStat = stats?.bots?.find(b => b.botId === bot._id || b.id === bot._id);
-                  const IconComponent = getBotIconComponent(bot.slug);
-                  const botType = getBotType(bot.slug);
-                  return (
-                    <TableRow key={bot._id} className="border-b border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-2))/50] transition-colors">
-                      <TableCell className="py-4 px-4">
-                        <div className="flex items-center space-x-3">
-                          <IconChip icon={IconComponent} botType={botType} size="default" glow />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[rgb(var(--foreground))] truncate">{bot.name}</div>
-                            <div className="flex items-center gap-2 text-xs text-[rgb(var(--muted-foreground))]">
-                              <Badge variant="outline" className="text-[10px]">/{bot.slug}</Badge>
-                              <Badge variant="secondary" className="text-[10px]">{bot.category || 'General'}</Badge>
-                            </div>
+        <>
+          {/* Mobile Bot Cards (< 768px) */}
+          <div className="space-y-3 md:hidden">
+            {bots.map((bot) => {
+              const botStat = stats?.bots?.find(b => b.botId === bot._id || b.id === bot._id);
+              const IconComponent = getBotIconComponent(bot.slug);
+              const botType = getBotType(bot.slug);
+              return (
+                <Card key={bot._id} className="bg-[rgb(var(--surface-1))] border-[rgb(var(--border-default))]">
+                  <CardContent className="p-4 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center space-x-3 min-w-0">
+                        <IconChip icon={IconComponent} botType={botType} size="default" glow />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[rgb(var(--foreground))] truncate">{bot.name}</div>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-[rgb(var(--muted-foreground))]">
+                            <Badge variant="outline" className="text-xs">/{bot.slug}</Badge>
+                            <Badge variant="secondary" className="text-xs">{bot.category || 'General'}</Badge>
                           </div>
                         </div>
-                      </TableCell>
-                      <TableCell className="py-4 px-4">
-                        <Switch
-                          checked={bot.isActive}
-                          onCheckedChange={() => handleToggleActive(bot)}
-                          disabled={isSaving}
-                          aria-label={bot.isActive ? `Disable ${bot.name}` : `Enable ${bot.name}`}
-                        />
-                      </TableCell>
-                      <TableCell className="py-4 px-4 font-medium text-[rgb(var(--foreground))]">
-                        {botStat?.totalConversations ?? 0}
-                      </TableCell>
-                      <TableCell className="py-4 px-4 font-medium text-[rgb(var(--foreground))]">
-                        {botStat?.totalMessages ?? 0}
-                      </TableCell>
-                      <TableCell className="py-4 px-4">
-                        <span className={cn('font-semibold', (botStat?.refusedCount ?? 0) > 0 ? 'text-[rgb(var(--warning))]' : 'text-[rgb(var(--muted-foreground))]')}>
+                      </div>
+                      <Switch
+                        checked={bot.isActive}
+                        onCheckedChange={() => handleToggleActive(bot)}
+                        disabled={isSaving}
+                        aria-label={bot.isActive ? `Disable ${bot.name}` : `Enable ${bot.name}`}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-xs border-t border-[rgb(var(--border-subtle))] pt-3">
+                      <div>
+                        <span className="text-[rgb(var(--muted-foreground))]">Conversations</span>
+                        <p className="font-semibold text-sm text-[rgb(var(--foreground))]">{botStat?.totalConversations ?? 0}</p>
+                      </div>
+                      <div>
+                        <span className="text-[rgb(var(--muted-foreground))]">Messages</span>
+                        <p className="font-semibold text-sm text-[rgb(var(--foreground))]">{botStat?.totalMessages ?? 0}</p>
+                      </div>
+                      <div>
+                        <span className="text-[rgb(var(--muted-foreground))]">Refusals</span>
+                        <p className={cn('font-semibold text-sm', (botStat?.refusedCount ?? 0) > 0 ? 'text-[rgb(var(--warning))]' : 'text-[rgb(var(--muted-foreground))]')}>
                           {botStat?.refusedCount ?? 0}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-4 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[rgb(var(--foreground))]">{botStat?.averageRating?.toFixed(1) ?? '0.0'}</span>
-                          {(botStat?.ratings?.totalRated ?? 0) > 0 && (
-                            <span className="text-[10px] text-[rgb(var(--muted-foreground))]">
-                              ({botStat.ratings.up} 👍 / {botStat.ratings.down} 👎)
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-4 px-4 text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openEditSheet(bot)}
-                          disabled={isSaving}
-                          className="h-8 px-3"
-                        >
-                          <Edit3 className="w-3.5 h-3.5 mr-1.5" />
-                          Edit
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[rgb(var(--muted-foreground))]">Avg Rating</span>
+                        <p className="font-semibold text-sm text-[rgb(var(--foreground))]">{botStat?.averageRating?.toFixed(1) ?? '0.0'}</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => openEditSheet(bot)}
+                      disabled={isSaving}
+                      className="w-full min-h-[44px]"
+                    >
+                      <Edit3 className="w-4 h-4 mr-1.5" />
+                      Edit Bot
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
-        </Card>
+
+          {/* Desktop/Tablet Bot Table (>= 768px) */}
+          <Card className="hidden md:block bg-[rgb(var(--surface-1))] border-[rgb(var(--border-default))] overflow-hidden">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-b border-[rgb(var(--border-default))] bg-[rgb(var(--surface-2))/50]">
+                    {botColumns.map(col => (
+                      <TableHead key={col.key} style={{ width: col.width }} className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))] py-3 px-4">
+                        {col.header}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {bots.map((bot) => {
+                    const botStat = stats?.bots?.find(b => b.botId === bot._id || b.id === bot._id);
+                    const IconComponent = getBotIconComponent(bot.slug);
+                    const botType = getBotType(bot.slug);
+                    return (
+                      <TableRow key={bot._id} className="border-b border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-2))/50] transition-colors">
+                        <TableCell className="py-4 px-4">
+                          <div className="flex items-center space-x-3">
+                            <IconChip icon={IconComponent} botType={botType} size="default" glow />
+                            <div className="min-w-0">
+                              <div className="font-semibold text-[rgb(var(--foreground))] truncate">{bot.name}</div>
+                              <div className="flex items-center gap-2 text-xs text-[rgb(var(--muted-foreground))]">
+                                <Badge variant="outline" className="text-xs">/{bot.slug}</Badge>
+                                <Badge variant="secondary" className="text-xs">{bot.category || 'General'}</Badge>
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-4 px-4">
+                          <Switch
+                            checked={bot.isActive}
+                            onCheckedChange={() => handleToggleActive(bot)}
+                            disabled={isSaving}
+                            aria-label={bot.isActive ? `Disable ${bot.name}` : `Enable ${bot.name}`}
+                          />
+                        </TableCell>
+                        <TableCell className="py-4 px-4 font-medium text-[rgb(var(--foreground))]">
+                          {botStat?.totalConversations ?? 0}
+                        </TableCell>
+                        <TableCell className="py-4 px-4 font-medium text-[rgb(var(--foreground))]">
+                          {botStat?.totalMessages ?? 0}
+                        </TableCell>
+                        <TableCell className="py-4 px-4">
+                          <span className={cn('font-semibold', (botStat?.refusedCount ?? 0) > 0 ? 'text-[rgb(var(--warning))]' : 'text-[rgb(var(--muted-foreground))]')}>
+                            {botStat?.refusedCount ?? 0}
+                          </span>
+                        </TableCell>
+                        <TableCell className="py-4 px-4">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-[rgb(var(--foreground))]">{botStat?.averageRating?.toFixed(1) ?? '0.0'}</span>
+                            {(botStat?.ratings?.totalRated ?? 0) > 0 && (
+                              <span className="text-xs text-[rgb(var(--muted-foreground))]">
+                                ({botStat.ratings.up} 👍 / {botStat.ratings.down} 👎)
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-4 px-4 text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openEditSheet(bot)}
+                            disabled={isSaving}
+                            className="h-8 px-3"
+                          >
+                            <Edit3 className="w-3.5 h-3.5 mr-1.5" />
+                            Edit
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </>
       )}
 
       {/* Edit Bot Sheet */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="right" className="w-full max-w-3xl p-0">
+        <SheetContent side="right" className="w-full sm:max-w-3xl p-0 flex flex-col">
           <SheetHeader className="px-6 py-4 border-b border-[rgb(var(--border-default))]">
             <SheetTitle className="text-lg">Edit Bot: {selectedBot?.name}</SheetTitle>
             <SheetDescription>Modify bot configuration, prompts, and settings.</SheetDescription>
           </SheetHeader>
-          <form onSubmit={handleSave} className="p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+          <form onSubmit={handleSave} className="flex-1 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-6 max-h-[calc(100dvh-6rem)] overflow-y-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="name">Display Name</Label>
@@ -986,10 +1041,12 @@ function BotsTab({ onRefresh }) {
                 placeholder="workouts, nutrition, recovery"
               />
             </div>
-            <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[rgb(var(--border-default))]">
-              <Button type="button" variant="outline" onClick={() => { setFormData({...formData, isActive: !formData.isActive }); }}>Toggle Active</Button>
-              <Button type="button" variant="ghost" onClick={() => setSheetOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={isSaving}>
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-[rgb(var(--border-default))]">
+              <Button type="button" variant="outline" className="min-h-[44px] sm:min-h-0" onClick={() => { setFormData({...formData, isActive: !formData.isActive }); }}>
+                {formData.isActive ? 'Set Inactive' : 'Set Active'}
+              </Button>
+              <Button type="button" variant="ghost" className="min-h-[44px] sm:min-h-0" onClick={() => setSheetOpen(false)}>Cancel</Button>
+              <Button type="submit" className="min-h-[44px] sm:min-h-0" disabled={isSaving}>
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <> <Save className="w-4 h-4 mr-2" /> Save Changes </>}
               </Button>
             </div>
@@ -1023,7 +1080,6 @@ function AdminContent() {
 
   return (
     <AdminShell activeTab={activeTab} onTabChange={setActiveTab}>
-      <Toaster />
       {activeTab === 'overview' && (
         <OverviewTab stats={stats} isLoading={isLoadingStats} onRefresh={fetchStats} />
       )}
@@ -1045,7 +1101,7 @@ function AdminContent() {
 export default function Admin() {
   return (
     <Suspense fallback={
-      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+      <div className="flex h-[calc(100dvh-4rem)] items-center justify-center">
         <div className="text-center space-y-4">
           <Loader2 className="w-10 h-10 text-[rgb(var(--accent))] animate-spin mx-auto" />
           <p className="text-sm font-medium text-[rgb(var(--muted-foreground))]">Loading Admin Panel...</p>

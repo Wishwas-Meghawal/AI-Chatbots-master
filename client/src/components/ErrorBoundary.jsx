@@ -27,7 +27,7 @@ class ErrorBoundary extends Component {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-16 sm:px-6 lg:px-8"
+          className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-16 sm:px-6 lg:px-8"
         >
           <div className="max-w-md w-full text-center space-y-6 p-8 sm:p-10 rounded-3xl bg-[rgb(var(--surface-1))] border border-[rgb(var(--border-default))] shadow-xl">
             <div className="relative inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-[rgb(var(--destructive))/10] border border-[rgb(var(--destructive))/20] text-[rgb(var(--destructive))] mx-auto shadow-inner group">

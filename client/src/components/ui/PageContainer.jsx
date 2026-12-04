@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 
 export function PageContainer({ children, className, variant = 'default', maxWidth = '7xl', ...props }) {
   const variants = {
-    default: 'min-h-screen flex flex-col',
-    centered: 'min-h-screen flex flex-col items-center justify-center px-4',
-    split: 'min-h-screen flex',
-    chat: 'h-[calc(100vh-4rem)] flex overflow-hidden',
+    default: 'min-h-screen min-h-[100dvh] flex flex-col',
+    centered: 'min-h-screen min-h-[100dvh] flex flex-col items-center justify-center px-4',
+    split: 'min-h-screen min-h-[100dvh] flex',
+    chat: 'h-[calc(100dvh-4rem)] flex overflow-hidden',
   };
 
   const maxWidthMap = {

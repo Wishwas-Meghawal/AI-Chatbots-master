@@ -89,7 +89,8 @@ export function EmptyStateWithChips({ chips = [], ...props }) {
           {chips.map((chip, index) => (
             <motion.button
               key={chip.label || index}
-              className="text-left px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-[rgb(var(--surface-2))] hover:bg-[rgb(var(--accent-muted))] text-[rgb(var(--foreground))] hover:text-[rgb(var(--accent))] border border-[rgb(var(--border-default))] hover:border-[rgb(var(--accent))/30] shadow-sm active:scale-[0.98] transition-all"
+              type="button"
+              className="text-left min-h-[44px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-[rgb(var(--surface-2))] hover:bg-[rgb(var(--accent-muted))] text-[rgb(var(--foreground))] hover:text-[rgb(var(--accent))] border border-[rgb(var(--border-default))] hover:border-[rgb(var(--accent))/30] shadow-sm active:scale-[0.98] transition-all"
               onClick={chip.onClick}
               disabled={chip.disabled}
               initial={{ opacity: 0, y: 8 }}

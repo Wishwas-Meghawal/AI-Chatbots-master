@@ -27,7 +27,7 @@
   --accent-muted: 0 212 170 / 0.12;
   --accent-glow: 0 212 170 / 0.08;
 
-  --muted: 100 116 139;
+  --muted: 130 144 164;
   --muted-foreground: 148 163 184;
 
   --destructive: 239 68 68;
@@ -38,6 +38,7 @@
   --success-muted: 16 185 129 / 0.12;
 
   --warning: 245 158 11;
+  --warning-foreground: 10 12 16;
   --warning-muted: 245 158 11 / 0.12;
 
   --ring: 0 212 170;
@@ -65,13 +66,13 @@
   --border-default: 15 23 42 / 0.1;
   --border-strong: 15 23 42 / 0.16;
 
-  --accent: 0 180 145;
+  --accent: 0 128 105;
   --accent-foreground: 255 255 255;
-  --accent-muted: 0 180 145 / 0.1;
-  --accent-glow: 0 180 145 / 0.06;
+  --accent-muted: 0 128 105 / 0.1;
+  --accent-glow: 0 128 105 / 0.06;
 
   --muted: 100 116 139;
-  --muted-foreground: 100 116 139;
+  --muted-foreground: 71 85 105;
 
   --destructive: 220 38 38;
   --destructive-foreground: 255 255 255;
@@ -81,9 +82,10 @@
   --success-muted: 5 150 105 / 0.1;
 
   --warning: 217 119 6;
+  --warning-foreground: 15 23 42;
   --warning-muted: 217 119 6 / 0.1;
 
-  --ring: 0 180 145;
+  --ring: 0 128 105;
   --ring-offset: 255 255 255;
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -112,6 +114,7 @@ html:not(.dark) {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-sans);
   background-color: rgb(var(--background));
   color: rgb(var(--foreground));
@@ -161,12 +164,109 @@ body {
   background: transparent;
 }
 
-.focus-ring {
-  outline: none;
-  ring: 2px;
-  ring-color: rgb(var(--ring));
-  ring-offset: 2px;
-  ring-offset-color: rgb(var(--ring-offset));
+.focus-ring:focus-visible,
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgb(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Theme-aware highlight.js syntax highlighting */
+.hljs {
+  color: rgb(var(--foreground));
+  background: transparent;
+}
+.hljs-comment,
+.hljs-quote {
+  color: rgb(var(--muted-foreground));
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst,
+.hljs-doctag,
+.hljs-meta .hljs-keyword {
+  color: #f472b6;
+}
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-attribute {
+  color: #34d399;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr,
+.hljs-params {
+  color: #fbbf24;
+}
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-function .hljs-title,
+.hljs-title.function_,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #60a5fa;
+}
+.hljs-addition {
+  color: #34d399;
+  background-color: rgb(16 185 129 / 0.12);
+}
+.hljs-deletion {
+  color: #f87171;
+  background-color: rgb(239 68 68 / 0.12);
+}
+
+.light .hljs-keyword,
+.light .hljs-selector-tag,
+.light .hljs-subst,
+.light .hljs-doctag,
+.light .hljs-meta .hljs-keyword {
+  color: #be185d;
+}
+.light .hljs-string,
+.light .hljs-title,
+.light .hljs-section,
+.light .hljs-selector-id,
+.light .hljs-type,
+.light .hljs-class .hljs-title,
+.light .hljs-attribute {
+  color: #047857;
+}
+.light .hljs-number,
+.light .hljs-literal,
+.light .hljs-variable,
+.light .hljs-template-variable,
+.light .hljs-tag .hljs-attr,
+.light .hljs-params {
+  color: #b45309;
+}
+.light .hljs-built_in,
+.light .hljs-builtin-name,
+.light .hljs-function .hljs-title,
+.light .hljs-title.function_,
+.light .hljs-symbol,
+.light .hljs-bullet,
+.light .hljs-link {
+  color: #1d4ed8;
+}
+.light .hljs-addition {
+  color: #047857;
+  background-color: rgb(5 150 105 / 0.12);
+}
+.light .hljs-deletion {
+  color: #b91c1c;
+  background-color: rgb(220 38 38 / 0.12);
 }
 
 .glass {

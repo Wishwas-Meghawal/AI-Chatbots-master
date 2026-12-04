@@ -8,11 +8,11 @@ export function ScrollToBottom({ onClick, className, isStreaming = false }) {
       onClick={onClick}
       type="button"
       className={cn(
-        'fixed bottom-6 right-6 z-20 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full',
+        'absolute bottom-24 sm:bottom-28 right-4 sm:right-6 z-20 flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-3 py-2 rounded-full',
         'bg-[rgb(var(--surface-1))] border border-[rgb(var(--border-default))]',
         'text-[rgb(var(--foreground))] text-sm font-medium',
         'shadow-lg hover:bg-[rgb(var(--surface-2))] hover:border-[rgb(var(--border-strong))]',
-        'focus:outline-none focus:ring-2 focus:ring-[rgb(var(--ring))] focus:ring-offset-2',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--ring))] focus-visible:ring-offset-2',
         'transition-all duration-200',
         className
       )}
