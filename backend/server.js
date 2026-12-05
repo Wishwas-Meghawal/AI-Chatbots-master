@@ -27,9 +27,14 @@ const jwt = require('jsonwebtoken');
 const { listBots } = require('./controllers/aiController');
 const { initChatSocket } = require('./sockets/chat.socket');
 
+
+
+
 // Initialize express app and HTTP server
 const app = express();
 const server = http.createServer(app);
+
+app.set('trust proxy', 1);   // <-- ye add karo
 
 // Connect to Database
 connectDB().then(() => {
@@ -45,8 +50,12 @@ app.use(
 );
 
 // 2. Strict CORS setup (Day 11 - Requirement 1)
+// Normalize CLIENT_URL by stripping trailing slash for consistent comparison
+const normalizeUrl = (url) => (url ? url.replace(/\/+$/, '') : '');
+const clientUrl = normalizeUrl(process.env.CLIENT_URL);
+
 const allowedOrigins = [
-  process.env.CLIENT_URL,
+  clientUrl,
   ...(process.env.NODE_ENV !== 'production'
     ? ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000']
     : []),

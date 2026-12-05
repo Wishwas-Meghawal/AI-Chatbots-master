@@ -101,8 +101,10 @@ export default function ChatWindow({
   }, [messages]);
 
   const scrollToBottom = useCallback((smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
-    userScrolledUpRef.current = false;
+  const el = messagesContainerRef.current;
+  if (!el) return;
+  el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+}, []);
     setUserScrolledUp(false);
     setShowScrollButton(false);
     isNearBottomRef.current = true;
@@ -138,8 +140,10 @@ export default function ChatWindow({
 
   // Auto-scroll logic: only scroll if user hasn't scrolled up, or if new message arrives while at bottom
   useEffect(() => {
+    
     if (!userScrolledUpRef.current || isLastMessageStreaming) {
-      messagesEndRef.current?.scrollIntoView({ behavior: isLastMessageStreaming ? 'auto' : 'smooth' });
+      const el = messagesContainerRef.current;
+if (el) el.scrollTo({ top: el.scrollHeight, behavior: isLastMessageStreaming ? 'auto' : 'smooth' });
       if (!isLastMessageStreaming) {
         userScrolledUpRef.current = false;
         setUserScrolledUp(false);
@@ -149,7 +153,7 @@ export default function ChatWindow({
   }, [messages, isTyping, chatError, isLastMessageStreaming]);
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100dvh-4rem)] min-w-0 bg-[rgb(var(--background))] text-[rgb(var(--foreground))] overflow-hidden transition-colors relative">
+    <div className="flex-1 flex flex-col  min-w-0 bg-[rgb(var(--background))] text-[rgb(var(--foreground))] overflow-hidden transition-colors relative">
       {/* Screen Reader Status Announcer */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
@@ -238,7 +242,7 @@ export default function ChatWindow({
         role="log"
         aria-label="Chat messages"
         aria-live="off"
-        className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-4 sm:py-6 space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-4 sm:py-6 space-y-4"
       >
         {/* Loading Skeletons */}
         {isLoadingMessages && (
